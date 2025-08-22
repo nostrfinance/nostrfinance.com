@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nostr Finance - Bitcoin Financial Layer Protocol</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #f7931a;
+            --secondary: #4b2882;
+            --dark: #0a0e27;
+            --darker: #050714;
+            --light: #ffffff;
+            --gray: #8892b0;
+            --accent: #00ff88;
+            --rgb-purple: #7b3ff2;
+            --rgb-blue: #2a72e5;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--rgb-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .hero {
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 72px;
+            font-weight: 800;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--rgb-purple), var(--rgb-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 5s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: var(--gray);
+            margin-bottom: 50px;
+            line-height: 1.6;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 80px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--rgb-purple));
+            color: white;
+            box-shadow: 0 10px 30px rgba(247, 147, 26, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(247, 147, 26, 0.4);
+        }
+
+        .btn-secondary {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .architecture {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, var(--light), var(--gray));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .layer-stack {
+            display: grid;
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .layer {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .layer:hover {
+            background: rgba(255,255,255,0.05);
+            transform: translateX(10px);
+            border-color: var(--primary);
+        }
+
+        .layer-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .layer-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--rgb-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .layer-title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .layer-description {
+            color: var(--gray);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tech-badge {
+            background: rgba(247, 147, 26, 0.1);
+            border: 1px solid var(--primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        .roadmap {
+            padding: 80px 0;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary), var(--rgb-purple));
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1px;
+        }
+
+        .phase {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            animation: fadeIn 0.5s;
+        }
+
+        .phase::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -12px;
+            background: var(--primary);
+            border: 4px solid var(--dark);
+            top: 20px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .left {
+            left: 0;
+        }
+
+        .right {
+            left: 50%;
+        }
+
+        .right::after {
+            left: -12px;
+        }
+
+        .phase-content {
+            padding: 30px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .phase-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .phase-items {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .phase-items li {
+            padding: 8px 0;
+            color: var(--gray);
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .phase-items li:before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        .components {
+            padding: 80px 0;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .component-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .component-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(247, 147, 26, 0.2);
+        }
+
+        .component-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .component-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .component-desc {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        .status-planned {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-development {
+            background: rgba(33, 150, 243, 0.2);
+            color: #2196f3;
+        }
+
+        .status-alpha {
+            background: rgba(156, 39, 176, 0.2);
+            color: #9c27b0;
+        }
+
+        .status-beta {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--accent);
+        }
+
+        .status-completed {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+
+        .status-live {
+            background: rgba(247, 147, 26, 0.2);
+            color: var(--primary);
+        }
+
+        footer {
+            padding: 50px 0;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .footer-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 48px; }
+            .subtitle { font-size: 18px; }
+            .timeline::after { left: 31px; }
+            .phase { width: 100%; padding-left: 70px; padding-right: 25px; }
+            .phase::after { left: 20px; }
+            .right { left: 0%; }
+            .cta-buttons { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">⚡ Nostr Finance</div>
+                <ul class="nav-links">
+                    <li><a href="#architecture">Architecture</a></li>
+                    <li><a href="#roadmap">Roadmap</a></li>
+                    <li><a href="#components">Components</a></li>
+                    <li><a href="https://github.com/nostrfinance" target="_blank">GitHub</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Nostr Finance</h1>
+            <p class="subtitle">
+                The Bitcoin Financial Layer Protocol<br>
+                <span style="color: #ffc107; font-size: 20px;">🚧 Work in Progress - Planning Phase 🚧</span><br>
+                Building the decentralized financial infrastructure on Nostr with RGB smart contracts
+            </p>
+            <div class="cta-buttons">
+                <a href="#quick-start" class="btn btn-primary">Get Started</a>
+                <a href="https://github.com/nostrfinance/specs" class="btn btn-secondary">View Specs</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture" class="architecture">
+        <div class="container">
+            <h2 class="section-title">Protocol Architecture</h2>
+            
+            <div class="layer-stack">
+                <div class="layer">
+                    <div class="layer-header">
+                        <div class="layer-icon">🎯</div>
+                        <h3 class="layer-title">Application Layer</h3>
+                    </div>
+                    <p class="layer-description">
+                        User-facing applications and interfaces built on Nostr Finance protocols. Includes wallets, DEXs, lending platforms, and financial dashboards.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">Web Apps</span>
+                        <span class="tech-badge">Mobile SDKs</span>
+                        <span class="tech-badge">Browser Extensions</span>
+                        <span class="tech-badge">NIP-07 Signers</span>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <div class="layer-header">
+                        <div class="layer-icon">🔧</div>
+                        <h3 class="layer-title">Protocol Extensions</h3>
+                    </div>
+                    <p class="layer-description">
+                        Nostr Finance specific NIPs and extensions for financial operations. Defines standards for orders, trades, contracts, and settlement messages.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">NIP-15XX (Orders)</span>
+                        <span class="tech-badge">NIP-15XY (Contracts)</span>
+                        <span class="tech-badge">NIP-15XZ (Settlement)</span>
+                        <span class="tech-badge">NIP-15XX (Oracles)</span>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <div class="layer-header">
+                        <div class="layer-icon">🌈</div>
+                        <h3 class="layer-title">RGB Smart Contract Layer</h3>
+                    </div>
+                    <p class="layer-description">
+                        Client-side validated smart contracts on Bitcoin. Enables tokenization, DeFi primitives, and complex financial instruments with full privacy.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">RGB Core</span>
+                        <span class="tech-badge">AluVM</span>
+                        <span class="tech-badge">Schema Registry</span>
+                        <span class="tech-badge">Storm Network</span>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <div class="layer-header">
+                        <div class="layer-icon">⚡</div>
+                        <h3 class="layer-title">Layer 2 Integration</h3>
+                    </div>
+                    <p class="layer-description">
+                        Lightning Network and other L2 solutions for instant settlement and micropayments. Includes channel management and routing protocols.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">Lightning Network</span>
+                        <span class="tech-badge">Liquid Network</span>
+                        <span class="tech-badge">State Channels</span>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <div class="layer-header">
+                        <div class="layer-icon">🔗</div>
+                        <h3 class="layer-title">Bitcoin Base Layer</h3>
+                    </div>
+                    <p class="layer-description">
+                        On-chain Bitcoin transactions and commitments. Provides ultimate security and finality for high-value transfers and contract anchoring.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">Bitcoin Core</span>
+                        <span class="tech-badge">Taproot</span>
+                        <span class="tech-badge">OP_RETURN</span>
+                        <span class="tech-badge">Anchoring</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="roadmap" class="roadmap">
+        <div class="container">
+            <h2 class="section-title">Proposed Development Roadmap</h2>
+            <p style="text-align: center; color: #ffc107; margin-bottom: 40px; font-size: 18px;">
+                ⚠️ This roadmap is a work in progress and subject to change based on community feedback
+            </p>
+            
+            <div class="timeline">
+                <div class="phase left">
+                    <div class="phase-content">
+                        <h3 class="phase-title">📋 Phase 1: Foundation (Q3-Q4 2025 - Planning)</h3>
+                        <ul class="phase-items">
+                            <li>Draft core protocol specification</li>
+                            <li>Design NIP extensions for finance</li>
+                            <li>Research RGB integration patterns</li>
+                            <li>Define reference architecture</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="phase right">
+                    <div class="phase-content">
+                        <h3 class="phase-title">🔨 Phase 2: Infrastructure (Q1 2026 - Planned)</h3>
+                        <ul class="phase-items">
+                            <li>Build JavaScript/TypeScript SDK</li>
+                            <li>Develop Rust core libraries</li>
+                            <li>Deploy test network</li>
+                            <li>Create developer documentation</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="phase left">
+                    <div class="phase-content">
+                        <h3 class="phase-title">🛠️ Phase 3: Applications (Q2 2026 - Planned)</h3>
+                        <ul class="phase-items">
+                            <li>Reference wallet implementation</li>
+                            <li>Basic DEX prototype</li>
+                            <li>Oracle network setup</li>
+                            <li>Mobile SDK release</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="phase right">
+                    <div class="phase-content">
+                        <h3 class="phase-title">🌱 Phase 4: Ecosystem (Q3 2026 - Planned)</h3>
+                        <ul class="phase-items">
+                            <li>Partner integrations</li>
+                            <li>Liquidity bootstrapping</li>
+                            <li>Mainnet launch</li>
+                            <li>Community governance</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="phase left">
+                    <div class="phase-content">
+                        <h3 class="phase-title">📈 Phase 5: Scale & Optimize (Q4 2026 - Future)</h3>
+                        <ul class="phase-items">
+                            <li>Performance optimizations</li>
+                            <li>Cross-chain bridges</li>
+                            <li>Advanced DeFi protocols</li>
+                            <li>Institutional features</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="phase right">
+                    <div class="phase-content">
+                        <h3 class="phase-title">🌍 Phase 6: Global Adoption (2027 - Vision)</h3>
+                        <ul class="phase-items">
+                            <li>Regional market expansion</li>
+                            <li>Regulatory compliance tools</li>
+                            <li>Enterprise solutions</li>
+                            <li>DAO transition</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="components" class="components">
+        <div class="container">
+            <h2 class="section-title">Planned Core Components</h2>
+            <p style="text-align: center; color: #8892b0; margin-bottom: 40px;">
+                These components are currently being designed and will evolve based on technical research and community input
+            </p>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <div class="component-icon">📋</div>
+                    <h3 class="component-title">Protocol Specs</h3>
+                    <p class="component-desc">
+                        Comprehensive specifications for all Nostr Finance NIPs, message formats, and protocol behaviors.
+                    </p>
+                    <span class="status status-planned">Planning</span>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🛠️</div>
+                    <h3 class="component-title">Core SDK</h3>
+                    <p class="component-desc">
+                        Multi-language SDKs for building Nostr Finance applications with TypeScript, Rust, and Python support.
+                    </p>
+                    <span class="status status-planned">Planning</span>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🌈</div>
+                    <h3 class="component-title">RGB Toolkit</h3>
+                    <p class="component-desc">
+                        Tools and libraries for RGB smart contract development, deployment, and interaction on Nostr.
+                    </p>
+                    <span class="status status-planned">Planning</span>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">⚡</div>
+                    <h3 class="component-title">Lightning Bridge</h3>
+                    <p class="component-desc">
+                        Seamless integration between Nostr Finance and Lightning Network for instant settlements.
+                    </p>
+                    <span class="status status-planned">Planning</span>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🔮</div>
+                    <h3 class="component-title">Oracle Network</h3>
+                    <p class="component-desc">
+                        Decentralized oracle system for price feeds, events, and external data integration.
+                    </p>
+                    <span class="status status-planned">Planning</span>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">💱</div>
+                    <h3 class="component-title">DEX Protocol</h3>
+                    <p class="component-desc">
+                        Order book and AMM protocols for decentralized trading of RGB assets and Bitcoin.
+                    </p>
+                    <span class="status status-planned">Planning</span>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">💼</div>
+                    <h3 class="component-title">Reference Wallet</h3>
+                    <p class="component-desc">
+                        Full-featured wallet implementation showcasing all Nostr Finance capabilities.
+                    </p>
+                    <span class="status status-planned">Planning</span>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">📊</div>
+                    <h3 class="component-title">Analytics Dashboard</h3>
+                    <p class="component-desc">
+                        Real-time monitoring and analytics for the Nostr Finance ecosystem and markets.
+                    </p>
+                    <span class="status status-planned">Planning</span>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🔐</div>
+                    <h3 class="component-title">Custody Solutions</h3>
+                    <p class="component-desc">
+                        Multi-signature and threshold signature schemes for institutional-grade custody.
+                    </p>
+                    <span class="status status-planned">Planned</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p style="color: var(--gray); margin-bottom: 20px;">
+                Building the future of decentralized finance on Bitcoin and Nostr
+            </p>
+            <div class="footer-links">
+                <a href="https://github.com/nostrfinance">GitHub</a>
+                <a href="https://docs.nostrfinance.com">Documentation</a>
+                <a href="https://discord.gg/nostrfinance">Discord</a>
+                <a href="https://twitter.com/nostrfinance">Twitter</a>
+                <a href="mailto:dev@nostrfinance.com">Contact</a>
+            </div>
+            <p style="color: var(--gray); margin-top: 30px; font-size: 14px;">
+                © 2025 Nostr Finance Protocol · MIT License
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.phase, .component-card, .layer').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.5s, transform 0.5s';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
