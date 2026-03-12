@@ -442,6 +442,7 @@
                     <li><a href="#architecture">Architecture</a></li>
                     <li><a href="#roadmap">Roadmap</a></li>
                     <li><a href="#components">Components</a></li>
+                    <li><a href="#ecosystem">Ecosystem</a></li>
                     <li><a href="https://github.com/nostrfinance" target="_blank">GitHub</a></li>
                 </ul>
             </nav>
@@ -721,6 +722,91 @@
                     </p>
                     <span class="status status-planned">Planned</span>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ecosystem" class="components">
+        <div class="container">
+            <h2 class="section-title">Nostr Finance Ecosystem</h2>
+            <p style="text-align: center; color: #8892b0; margin-bottom: 40px;">
+                Live projects building finance on Nostr + Bitcoin
+            </p>
+
+            <div class="component-grid">
+                <a href="https://mostro.network/" target="_blank" class="component-card" style="text-decoration:none;color:inherit;">
+                    <div class="component-icon">💱</div>
+                    <h3 class="component-title">Mostro</h3>
+                    <p class="component-desc">
+                        Non-custodial P2P Bitcoin↔fiat exchange on Lightning + Nostr. Uses hold invoices for escrow, NIP-59 for encrypted commands, kind 38383 for order book.
+                    </p>
+                    <div class="tech-stack" style="margin-top:12px;">
+                        <span class="tech-badge">Rust</span>
+                        <span class="tech-badge">Lightning</span>
+                        <span class="tech-badge">NIP-59</span>
+                        <span class="tech-badge">MIT</span>
+                    </div>
+                    <span class="status status-live">Live</span>
+                </a>
+
+                <a href="https://webcontracts.org/" target="_blank" class="component-card" style="text-decoration:none;color:inherit;">
+                    <div class="component-icon">📜</div>
+                    <h3 class="component-title">Web Contracts</h3>
+                    <p class="component-desc">
+                        Programmable state machines anchored to Bitcoin. Write contracts in JS, Solidity, or Python. No VM, no gas — just JSON + HTTP + Bitcoin.
+                    </p>
+                    <div class="tech-stack" style="margin-top:12px;">
+                        <span class="tech-badge">JSON</span>
+                        <span class="tech-badge">Blocktrails</span>
+                        <span class="tech-badge">NIP-98</span>
+                        <span class="tech-badge">MIT</span>
+                    </div>
+                    <span class="status status-live">Live</span>
+                </a>
+
+                <a href="https://webledgers.org/" target="_blank" class="component-card" style="text-decoration:none;color:inherit;">
+                    <div class="component-icon">📒</div>
+                    <h3 class="component-title">Web Ledgers</h3>
+                    <p class="component-desc">
+                        Balance tracking for Nostr identities. Credit, debit, and transfer operations with NIP-98 authenticated HTTP.
+                    </p>
+                    <div class="tech-stack" style="margin-top:12px;">
+                        <span class="tech-badge">JSON</span>
+                        <span class="tech-badge">HTTP</span>
+                        <span class="tech-badge">NIP-98</span>
+                        <span class="tech-badge">MIT</span>
+                    </div>
+                    <span class="status status-live">Live</span>
+                </a>
+
+                <a href="https://blocktrails.org/" target="_blank" class="component-card" style="text-decoration:none;color:inherit;">
+                    <div class="component-icon">⛓️</div>
+                    <h3 class="component-title">Blocktrails</h3>
+                    <p class="component-desc">
+                        Nostr-native state anchoring on Bitcoin. Chained BIP-341 key tweaks bind off-chain state to the UTXO graph. SPV-verifiable.
+                    </p>
+                    <div class="tech-stack" style="margin-top:12px;">
+                        <span class="tech-badge">Bitcoin</span>
+                        <span class="tech-badge">Taproot</span>
+                        <span class="tech-badge">Nostr</span>
+                        <span class="tech-badge">MIT</span>
+                    </div>
+                    <span class="status status-live">Live</span>
+                </a>
+
+                <a href="https://nip98.com/" target="_blank" class="component-card" style="text-decoration:none;color:inherit;">
+                    <div class="component-icon">🔑</div>
+                    <h3 class="component-title">NIP-98</h3>
+                    <p class="component-desc">
+                        HTTP authentication using signed Nostr events. Your Nostr keys authenticate HTTP requests — no passwords, no OAuth, no tokens.
+                    </p>
+                    <div class="tech-stack" style="margin-top:12px;">
+                        <span class="tech-badge">Nostr</span>
+                        <span class="tech-badge">HTTP Auth</span>
+                        <span class="tech-badge">Kind 27235</span>
+                    </div>
+                    <span class="status status-live">Live</span>
+                </a>
             </div>
         </div>
     </section>
